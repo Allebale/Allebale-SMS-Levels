@@ -1,0 +1,31 @@
+# A release of every level when release.ini's version has none yet: raise the version (and update
+# RELEASE_NOTES.md) to release again. The SMS Launcher's Levels page downloads each level's file
+# (levels/<id>.smsworld) from the newest release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          value() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" release.ini | head -1 | tr -d '\r'; }
+          tag="v$(value version)"
+          title="$(value title)"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released; raise the version in release.ini to release again"
+            exit 0
+          fi
+          gh release create "$tag" levels/*.smsworld --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "${title:-$tag}" --notes-file RELEASE_NOTES.md --latest

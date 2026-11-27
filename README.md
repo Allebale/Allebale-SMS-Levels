@@ -25,4 +25,7 @@ You need a game with custom levels (the launcher's game build that has them) and
 
 ## What's in a release
 
+The files live in `levels/`. Raising the version in `release.ini` (and updating `RELEASE_NOTES.md`) makes a new release of every level by itself.
+
+
 Each release has every level's World editor file (`<level>.smsworld`). The file holds only what was made for the level: its edits, models and pictures. None of the game's own files are in it, so the launcher puts the level together from your disc when you download it.
